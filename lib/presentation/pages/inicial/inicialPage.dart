@@ -315,201 +315,225 @@ class _InicialPageState extends State<InicialPage> {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                child: GridView.builder(
+                child: ListView.separated(
                   itemCount: receitasFiltradas.length,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                    childAspectRatio: 0.70,
-                  ),
+                  separatorBuilder: (context, index) => const SizedBox(height: 12),
+                  padding: const EdgeInsets.only(bottom: 16),
                   itemBuilder: (context, index) {
                     final receita = receitasFiltradas[index];
                     return Consumer<FavoritosService>(
                       builder: (context, favoritos, _) {
                         final titulo = receita['titulo'] as String;
                         final isFav = favoritos.isFavorito(titulo);
-                        return Padding(
-                          padding: const EdgeInsets.all(6.0),
-                          child: GestureDetector(
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      VisualizarFichaTecnica(receita: receita),
-                                ),
-                              );
-                            },
-                            child: Card(
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
+                        return GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    VisualizarFichaTecnica(receita: receita),
                               ),
-                              clipBehavior: Clip.antiAlias,
-                              elevation: 4,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                            );
+                          },
+                          child: Card(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            elevation: 3,
+                            margin: const EdgeInsets.symmetric(horizontal: 4),
+                            child: SizedBox(
+                              height: 90, // Reduced height
+                              child: Row(
                                 children: [
-                                  Stack(
-                                    children: [
-                                      Image.asset(
-                                        receita['imagem'] as String,
-                                        height: 120,
-                                        width: double.infinity,
-                                        fit: BoxFit.cover,
-                                        errorBuilder:
-                                            (context, error, stackTrace) =>
-                                                Container(
-                                                  height: 120,
-                                                  color: Colors.grey[200],
-                                                  child: const Icon(
-                                                    Icons.broken_image,
-                                                    size: 40,
-                                                    color: Colors.grey,
-                                                  ),
-                                                ),
+                                  // Left: Image
+                                  SizedBox(
+                                    width: 110, // Adjusted width
+                                    height: double.infinity,
+                                    child: Image.asset(
+                                      receita['imagem'] as String,
+                                      fit: BoxFit.cover,
+                                      errorBuilder:
+                                          (context, error, stackTrace) =>
+                                              Container(
+                                        color: Colors.grey[200],
+                                        child: const Icon(
+                                          Icons.broken_image,
+                                          size: 30,
+                                          color: Colors.grey,
+                                        ),
                                       ),
-                                      Positioned(
-                                        top: 8,
-                                        right: 8,
-                                        child: CircleAvatar(
-                                          backgroundColor: Colors.black26,
-                                          radius: 18,
-                                          child: IconButton(
-                                            padding: EdgeInsets.zero,
-                                            icon: Icon(
+                                    ),
+                                  ),
+                                  // Middle: Title & Description
+                                  Expanded(
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 12.0, vertical: 8.0),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Text(
+                                            receita['titulo'] as String,
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 15, // Slightly smaller
+                                            ),
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                          const SizedBox(height: 4),
+                                          if (receita['descricao'] != null)
+                                            Text(
+                                              receita['descricao'] as String,
+                                              style: TextStyle(
+                                                color: Colors.grey[700],
+                                                fontSize: 12,
+                                              ),
+                                              maxLines: 1, // Reduced to 1 line
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  // Right: Type, Time, Fav, Actions
+                                  Container(
+                                    width: 90,
+                                    decoration: BoxDecoration(
+                                      border: Border(
+                                        left: BorderSide(
+                                          color: Colors.grey.shade200,
+                                        ),
+                                      ),
+                                    ),
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceEvenly,
+                                      children: [
+                                        InkWell(
+                                          onTap: () =>
+                                              favoritos.toggleFavorito(titulo),
+                                          borderRadius: BorderRadius.circular(20),
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(8.0),
+                                            child: Icon(
                                               isFav
                                                   ? Icons.favorite
                                                   : Icons.favorite_border,
                                               color: isFav
                                                   ? const Color(0xFF2E7D32)
-                                                  : Colors.white,
-                                              size: 20,
+                                                  : Colors.grey,
+                                              size: 22,
                                             ),
-                                            onPressed: () => favoritos
-                                                .toggleFavorito(titulo),
                                           ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 6,
-                                    ),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          receita['titulo'] as String,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 15,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          receita['subtitulo'] as String,
-                                          style: const TextStyle(
-                                            color: Colors.grey,
-                                            fontSize: 12,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 6),
-                                        if (receita['descricao'] != null)
-                                          Text(
-                                            receita['descricao'] as String,
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 4.0),
+                                          child: Text(
+                                            receita['subtitulo'] as String,
+                                            textAlign: TextAlign.center,
                                             style: const TextStyle(
-                                              color: Colors.black87,
-                                              fontSize: 11,
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w500,
+                                              color: Colors.grey,
                                             ),
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
                                           ),
-                                      ],
-                                    ),
-                                  ),
-                                  const Spacer(),
-                                  Padding(
-                                    padding: const EdgeInsets.only(
-                                      left: 8,
-                                      right: 8,
-                                      bottom: 8,
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.end,
-                                      children: [
-                                        IconButton(
-                                          icon: const Icon(
-                                            Icons.edit,
-                                            color: Color(0xFFB47AFF),
-                                          ),
-                                          onPressed: () {
-                                            Navigator.push(
-                                              context,
-                                              MaterialPageRoute(
-                                                builder: (context) =>
-                                                    const CriarFichaTecnica(),
-                                              ),
-                                            );
-                                          },
                                         ),
-                                        IconButton(
+                                        PopupMenuButton<String>(
                                           icon: const Icon(
-                                            Icons.delete,
-                                            color: Color(0xFFFF6B6B),
+                                            Icons.more_horiz,
+                                            color: Colors.grey,
+                                            size: 22,
                                           ),
-                                          onPressed: () {
-                                            showDialog(
-                                              context: context,
-                                              builder: (context) => AlertDialog(
-                                                title: const Text(
-                                                  'Excluir Receita',
+                                          padding: EdgeInsets.zero,
+                                          onSelected: (value) {
+                                            if (value == 'edit') {
+                                              Navigator.push(
+                                                context,
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                      const CriarFichaTecnica(),
                                                 ),
-                                                content: Text(
-                                                  'Tem certeza que deseja excluir "${receita['titulo'] as String}"?',
-                                                ),
-                                                actions: [
-                                                  TextButton(
-                                                    onPressed: () =>
-                                                        Navigator.pop(context),
-                                                    child: const Text(
-                                                      'Cancelar',
+                                              );
+                                            } else if (value == 'delete') {
+                                              showDialog(
+                                                context: context,
+                                                builder: (context) =>
+                                                    AlertDialog(
+                                                  title: const Text(
+                                                      'Excluir Receita'),
+                                                  content: Text(
+                                                      'Tem certeza que deseja excluir "${receita['titulo'] as String}"?'),
+                                                  actions: [
+                                                    TextButton(
+                                                      onPressed: () =>
+                                                          Navigator.pop(
+                                                              context),
+                                                      child: const Text(
+                                                          'Cancelar'),
                                                     ),
-                                                  ),
-                                                  ElevatedButton(
-                                                    style:
-                                                        ElevatedButton.styleFrom(
-                                                          backgroundColor:
-                                                              const Color(
-                                                                0xFFFF6B6B,
-                                                              ),
-                                                        ),
-                                                    onPressed: () {
-                                                      Navigator.pop(context);
-                                                      ScaffoldMessenger.of(
-                                                        context,
-                                                      ).showSnackBar(
-                                                        const SnackBar(
-                                                          content: Text(
-                                                            'Receita excluída!',
-                                                          ),
-                                                        ),
-                                                      );
-                                                    },
-                                                    child: const Text(
-                                                      'Excluir',
-                                                      style: TextStyle(
-                                                        color: Colors.white,
+                                                    ElevatedButton(
+                                                      style: ElevatedButton
+                                                          .styleFrom(
+                                                        backgroundColor:
+                                                            const Color(
+                                                                0xFFFF6B6B),
+                                                      ),
+                                                      onPressed: () {
+                                                        Navigator.pop(
+                                                            context);
+                                                        ScaffoldMessenger.of(
+                                                                context)
+                                                            .showSnackBar(
+                                                          const SnackBar(
+                                                              content: Text(
+                                                                  'Receita excluída!')),
+                                                        );
+                                                      },
+                                                      child: const Text(
+                                                        'Excluir',
+                                                        style: TextStyle(
+                                                            color:
+                                                                Colors.white),
                                                       ),
                                                     ),
-                                                  ),
+                                                  ],
+                                                ),
+                                              );
+                                            }
+                                          },
+                                          itemBuilder: (context) => [
+                                            const PopupMenuItem(
+                                              value: 'edit',
+                                              child: Row(
+                                                children: [
+                                                  Icon(Icons.edit,
+                                                      size: 20,
+                                                      color: Color(0xFFB47AFF)),
+                                                  SizedBox(width: 8),
+                                                  Text('Editar'),
                                                 ],
                                               ),
-                                            );
-                                          },
+                                            ),
+                                            const PopupMenuItem(
+                                              value: 'delete',
+                                              child: Row(
+                                                children: [
+                                                  Icon(Icons.delete,
+                                                      size: 20,
+                                                      color: Color(0xFFFF6B6B)),
+                                                  SizedBox(width: 8),
+                                                  Text('Excluir'),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ],
                                     ),
